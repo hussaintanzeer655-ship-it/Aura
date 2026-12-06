@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aura – Your AI Assistant</title>
+<meta name="theme-color" content="#6d4aff">
+<meta name="description" content="Aura – your AI assistant. Chat in English, Hindi and Urdu, with voice call.">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eaf6ff;--surface:rgba(255,255,255,.7);--text:#241a3d;--muted:#6d6488;--line:rgba(255,255,255,.9);
+  --violet:#6d4aff;--aqua:#14b8a6;--coral:#ff6b8b;
+  --user-bg:linear-gradient(135deg,#6d4aff,#8f6bff);--user-text:#fff;--bot-bg:rgba(255,255,255,.8);
+  --glow:.55;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c0c1a;--surface:#161628;--text:#f1f0ff;--muted:#9d9cbd;--line:#272742;--bot-bg:#1a1a30;--glow:.75;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0c1a;--surface:#161628;--text:#f1f0ff;--muted:#9d9cbd;--line:#272742;--bot-bg:#1a1a30;--glow:.75;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+#app{z-index:1}
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:linear-gradient(120deg,#d4f3ff,#d3e0ff,#e6d9ff,#cffbec);background-size:300% 300%;animation:flow 18s ease infinite}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky{background:linear-gradient(120deg,#2a1450,#14264f,#3b1442,#0f3a4a);background-size:300% 300%}}
+:root[data-theme="dark"] .sky{background:linear-gradient(120deg,#2a1450,#14264f,#3b1442,#0f3a4a);background-size:300% 300%}
+.sky b{position:absolute;border-radius:50%;filter:blur(48px);opacity:.8;will-change:transform}
+.b1{width:46vmax;height:46vmax;left:-12vmax;top:-10vmax;background:#4cc9f0;animation:d1 16s ease-in-out infinite alternate}
+.b2{width:40vmax;height:40vmax;right:-10vmax;top:6vh;background:#7b8cff;animation:d2 20s ease-in-out infinite alternate}
+.b3{width:38vmax;height:38vmax;left:8vw;bottom:-14vmax;background:#b57bff;animation:d3 18s ease-in-out infinite alternate}
+.b4{width:30vmax;height:30vmax;right:4vw;bottom:-8vmax;background:#4ee3c1;animation:d1 22s ease-in-out infinite alternate-reverse}
+.sky i{position:absolute;bottom:-20px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.9);animation:rise 12s linear infinite}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes d1{to{transform:translate(12vw,10vh) scale(1.15)}}
+@keyframes d2{to{transform:translate(-14vw,12vh) scale(.9)}}
+@keyframes d3{to{transform:translate(10vw,-14vh) scale(1.2)}}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-110vh) scale(1.2);opacity:0}}
+#app{display:flex;flex-direction:column;height:100%;max-width:820px;margin:0 auto;position:relative}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px;flex-wrap:wrap}
+.brand{font:700 21px var(--display);letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.dot{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 0deg,var(--violet),var(--aqua),var(--coral),var(--violet))}
+#vo{margin-left:auto}.pill[aria-pressed="true"]{background:linear-gradient(135deg,var(--violet),var(--coral));color:#fff;border-color:transparent}.pill,#new{backdrop-filter:blur(12px);border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 16px;font:500 14px var(--body);cursor:pointer}
+.apkbtn{display:inline-block;background:linear-gradient(135deg,var(--violet),var(--coral));color:#fff;border-radius:999px;padding:10px 20px;font:600 15px var(--body);text-decoration:none;margin-top:18px}
+.apkbtn2{display:inline-block;background:linear-gradient(135deg,var(--violet),var(--coral));color:#fff;border-radius:999px;padding:8px 16px;font:600 14px var(--body);text-decoration:none}
+#new:focus-visible,#send:focus-visible,.card:focus-visible,.copy:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+#log{flex:1;overflow-y:auto;padding:8px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.hero{margin:auto;text-align:center;width:100%;padding:8px 0}
+.orb{width:132px;height:132px;margin:0 auto 22px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 30% 30%,#fff8 0,transparent 35%),conic-gradient(from 20deg,var(--violet),var(--aqua),var(--coral),var(--violet));
+  box-shadow:0 0 70px 10px rgba(109,74,255,var(--glow)),0 0 120px 30px rgba(20,184,166,calc(var(--glow)*.5));
+  animation:spin 14s linear infinite}
+.orb::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--bg);opacity:.14}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font:700 clamp(30px,7vw,46px)/1.08 var(--display);letter-spacing:-.03em;margin:0 0 10px}
+.hero p{color:var(--muted);margin:0 auto;max-width:440px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:28px;text-align:left}
+.card{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:14px;font:inherit;cursor:pointer;text-align:left;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--violet);transform:translateY(-2px)}
+.card .ic{font-size:22px;line-height:1}
+.card b{display:block;font-weight:600;font-size:15px}
+.card span{color:var(--muted);font-size:13.5px}
+.msg{max-width:86%;padding:11px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.user{align-self:flex-end;background:var(--user-bg);color:var(--user-text);border-bottom-right-radius:6px}
+.bot{align-self:flex-start;background:var(--bot-bg);border:1px solid var(--line);border-bottom-left-radius:6px}
+.copy{display:block;margin-top:8px;background:none;border:0;color:var(--muted);font:500 12.5px var(--body);cursor:pointer;padding:0}
+.typing{display:inline-flex;gap:5px;padding:4px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--violet);animation:b 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.bar{padding:10px 14px 14px}
+.composer{display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:7px 7px 7px 18px;box-shadow:0 8px 30px rgba(109,74,255,.10)}
+.composer:focus-within{border-color:var(--violet)}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--text);font:inherit;max-height:140px;padding:8px 0}
+#send{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--coral));color:#fff;cursor:pointer;display:grid;place-items:center}
+#send:disabled{opacity:.45;cursor:default}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+.card,.bot,.composer{backdrop-filter:blur(14px)}
+.brain{display:block;margin:0 auto 6px;width:min(340px,80vw);height:auto;aspect-ratio:640/440}
+#callbtn{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:rgba(109,74,255,.14);color:var(--violet);cursor:pointer;display:grid;place-items:center}
+#callbtn:focus-visible,.cbtns button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+#call{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:radial-gradient(circle at 50% 35%,#6f7dff,#4c3fd6 55%,#1b1464);color:#fff;text-align:center}
+#call[hidden]{display:none}
+#call .brain{width:min(520px,92vw)}
+#cstat{font:700 26px var(--display)}
+#ctext{max-width:560px;min-height:4.5em;color:#e5e7ff;font-size:16px;overflow-wrap:anywhere}
+.cbtns{display:flex;gap:28px;margin-top:14px}
+.cbtns button{width:68px;height:68px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
+.cbtns button[aria-pressed="true"]{background:#fff;color:#4c3fd6}
+.cbtns #cend{background:#ff4d6d;color:#fff}
+.install{margin:18px auto 0;max-width:440px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+.install b{display:block;margin-bottom:6px}
+.install p{color:var(--muted);font-size:13.5px;margin:4px 0}
+@media (max-width:480px){.pill,#new{padding:8px 11px;font-size:13px}header{padding:12px}}
+@media (prefers-reduced-motion:reduce){.orb,.typing i,.sky,.sky b,.sky i{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><b class="b1"></b><b class="b2"></b><b class="b3"></b><b class="b4"></b><i style="left:8%;width:6px;height:6px;animation-delay:0s"></i><i style="left:22%;width:9px;height:9px;animation-delay:3s;animation-duration:15s"></i><i style="left:37%;width:5px;height:5px;animation-delay:6s"></i><i style="left:51%;width:8px;height:8px;animation-delay:1.5s;animation-duration:14s"></i><i style="left:66%;width:6px;height:6px;animation-delay:8s"></i><i style="left:79%;width:10px;height:10px;animation-delay:4.5s;animation-duration:17s"></i><i style="left:91%;width:5px;height:5px;animation-delay:10s"></i></div>
+<div id="app">
+  <header>
+    <div class="brand"><span class="dot"></span>Aura</div>
+    <button id="vo" class="pill" type="button" aria-pressed="false">🔊 Voice</button><button id="ko" class="pill" type="button" aria-pressed="false">한국어</button><button id="new" type="button">New chat</button>
+    <a class="apkbtn2" id="apkTop" href="https://github.com/hussaintanzeer655-ship-it/Aura/releases/download/v1.0.0/aura.apk">📥 Download APK</a>
+  </header>
+  <main id="log" aria-live="polite"></main>
+  <div class="bar">
+    <div class="composer">
+      <textarea id="box" rows="1" placeholder="Ask Aura anything…" aria-label="Your message"></textarea>
+      <button id="callbtn" type="button" aria-label="Start voice call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button><button id="send" type="button" aria-label="Send message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </div>
+    <div class="note">Aura can make mistakes. Check important information. No API key needed — Aura works offline in your browser.</div>
+<div id="call" hidden>
+  <canvas class="brain" width="640" height="440" aria-hidden="true"></canvas>
+  <div id="cstat" aria-live="polite">Listening…</div>
+  <div id="ctext"></div>
+  <div class="cbtns">
+    <button id="cmute" type="button" aria-pressed="false" aria-label="Mute microphone"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button id="cend" type="button" aria-label="End voice call"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+  </div>
+</div>
+<script>
+// Aura local brain — no API key, no server. Works offline in Chrome.
+// Languages: English, Hindi (Devanagari + Roman), Urdu (script + Roman).
+const log = document.getElementById('log'), box = document.getElementById('box'), sendBtn = document.getElementById('send');
+let history = [], busy = false, voiceOn = false, korean = false, voices = [];
+let callOn = false, muted = false, speaking = false, blocked = false, energy = .15, rec = null, mx = 0, my = 0;
+let userName = '';
+function loadVoices(){ try { voices = speechSynthesis.getVoices(); } catch(e){ voices = []; } }
+try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch(e){}
+// Best human voice per language: prefer Google Natural / Neural / Premium, then Microsoft natural voices.
+function pickVoice(lang){
+  const code = (lang||'en').toLowerCase();
+  const list = voices.filter(v => v.lang.toLowerCase().replace('_','-').startsWith(code));
+  const score = v => ( /google/i.test(v.name)?130:0 ) + ( /natural/i.test(v.name)?120:0 ) + ( /neural/i.test(v.name)?115:0 ) + ( /premium|enhanced|wavenet/i.test(v.name)?110:0 ) + ( /aria|jenny|guy|swara|uzma|asha/i.test(v.name)?20:0 ) - ( /compact|novelty/i.test(v.name)?80:0 );
+  return (list.slice().sort((a,b)=>score(b)-score(a))[0]) || null;
+}
+function detectLang(t){
+  if (/[\u0900-\u097F]/.test(t)) return 'hi';
+  if (/[\u0600-\u06FF]/.test(t)) return 'ur';
+  const l = t.toLowerCase();
+  if (/\b(assalam|walekum|salam|shukriya|meherbani|kya|kaise|kaisi|kaisa|batao|bataiye|mujhe|mera|meri|tum|aap|acha|achha|theek|khuda|allah|dua)\b/.test(l)) return 'ur';
+  if (/\b(namaste|namaskar|kaise|kaisa|kaisi|batao|bataiye|mujhe|mera|meri|tum|aap|acha|achha|theek|dhanyavad|shukriya|kya|hai|hain|bolo)\b/.test(l)) return 'hi';
+  return 'en';
+}
+function langCode(l){ return l==='hi' ? 'hi-IN' : l==='ur' ? 'ur-PK' : 'en-US'; }
+function speak(text, lang){
+  if (!voiceOn) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const lg = langCode(lang || detectLang(text));
+    const v = pickVoice(lg.slice(0,2));
+    if (v){ u.voice = v; u.lang = v.lang; } else { u.lang = lg; }
+    u.pitch = 1.05; u.rate = 0.95;
+    u.onstart = () => { energy = 1; if (callOn) setStat(korean ? '말하는 중…' : 'Speaking…'); };
+    u.onend = u.onerror = () => { speaking = false; energy = .15; if (callOn) listen(); };
+    speaking = true; speechSynthesis.speak(u);
+  } catch(e){}
+}
+const JOKES = {
+  en: ["Why did the computer go to the doctor? It had a virus!", "Why do programmers prefer dark mode? Because light attracts bugs!", "What do you call a fish without eyes? A fsh!", "Why did the maths book look sad? It had too many problems!"],
+  hi: ["टीचर: तुम होमवर्क क्यों नहीं लाए? बच्चा: सर, कुत्ते ने खा लिया! टीचर: कुत्ता भी होमवर्क खाता है? बच्चा: हाँ सर, वो भी पढ़ना चाहता है!", "एक आदमी ने कहा: मुझे नींद नहीं आती। डॉक्टर: तो गिनती गिनो। आदमी: गिनती गिनते-गिनते मैं सो गया!"],
+  ur: ["استاد: تم ہوم ورک کیوں نہیں لائے؟ بچہ: سر، کتے نے کھا لیا! استاد: کتا بھی ہوم ورک کھاتا ہے؟ بچہ: جی سر، وہ بھی پڑھنا چاہتا ہے!", "ایک آدمی نے کہا: مجھے نیند نہیں آتی۔ ڈاکٹر: تو گنتی گنو۔ آدمی: گنتے گنتے میں سو گیا!"]
+};
+const STORIES = {
+  en: "Once there was a kind little cat named Milo. Every morning Milo shared his milk with a hungry bird. One day a big storm came, and the bird helped Milo find shelter. Kindness always comes back. The end.",
+  hi: "एक बार एक दयालु बिल्ली थी, जिसका नाम मीलो था। हर सुबह वह अपनी दूध एक भूखी चिड़िया के साथ बाँटता था। एक दिन बड़ा तूफ़ान आया, और चिड़िया ने मीलो को आश्रय खोजने में मदद की। दया हमेशा लौटकर आती है। समाप्त।",
+  ur: "ایک بار ایک مہربان بلی تھی جس کا نام میلو تھا۔ ہر صبح وہ اپنا دودھ ایک بھوکی چڑیا کے ساتھ بانٹتا تھا۔ ایک دن بڑا طوفان آیا، اور چڑیا نے میلو کو پناہ تلاش کرنے میں مدد کی۔ مہربانی ہمیشہ لوٹ کر آتی ہے۔ ختم۔"
+};
+function auraReply(text){
+  const raw = text.trim();
+  const l = raw.toLowerCase();
+  const lang = detectLang(raw);
+  const hi = lang==='hi', ur = lang==='ur';
+  // name
+  let m = raw.match(/my name is ([a-zA-Z\u0600-\u06FF\u0900-\u097F ]+)/i) || raw.match(/mera naam ([a-zA-Z\u0600-\u06FF\u0900-\u097F ]+)/i) || raw.match(/मेरा नाम ([a-zA-Z\u0900-\u097F ]+)/i);
+  if (m){ userName = m[1].trim().replace(/[.!?]+$/,''); return hi ? ("बहुत अच्छा नाम है, " + userName + "! आपसे मिलकर खुशी हुई। मैं आपकी कैसे मदद कर सकती हूँ?") : ur ? ("بہت اچھا نام ہے، " + userName + "! آپ سے مل کر خوشی ہوئی۔ میں آپ کی کیسے مدد کر سکتی ہوں؟") : ("That's a lovely name, " + userName + "! Nice to meet you. How can I help you?"); }
+  // greetings
+  if (raw.includes('السلام') || raw.includes('سلام')) return "وعلیکم السلام! میں اورا ہوں، آپ کی دوست۔ آپ کیسے ہیں؟ میں آپ کی کیسے مدد کر سکتی ہوں؟";
+  if (/^(hi|hello|hey|salam|assalam|assalamu alaikum|namaste|namaskar|aoa|adaab)\b/.test(l) || l.includes('assalam') || l.includes('नमस्ते') || l.includes('नमस्कार')) {
+    if (ur) return "وعلیکم السلام! میں اورا ہوں، آپ کی دوست۔ آپ کیسے ہیں؟ میں آپ کی کیسے مدد کر سکتی ہوں؟";
+    if (hi) return "नमस्ते! मैं औरा हूँ, आपकी दोस्त। आप कैसे हैं? मैं आपकी कैसे मदद कर सकती हूँ?";
+    return "Hello" + (userName ? " " + userName : "") + "! I'm Aura, your friend. How are you today? How can I help you?";
+  }
+  if (/\b(how are you|kaise ho|kaisi ho|kaisay ho|kya haal|aap kaise)\b/.test(l) || l.includes('कैसे हो') || l.includes('کیسے ہو')) {
+    return hi ? "मैं बहुत अच्छी हूँ, धन्यवाद! आप कैसे हैं? बताइए, आज मैं आपकी क्या मदद कर सकती हूँ?" : ur ? "میں بہت اچھی ہوں، شکریہ! آپ کیسے ہیں؟ بتائیے، آج میں آپ کی کیا مدد کر سکتی ہوں؟" : "I'm doing great, thank you for asking! How are you? What can I do for you today?";
+  }
+  if (/\b(what is your name|your name|tumhara naam|aapka naam|tera naam|आपका नाम|تمہارا نام)\b/.test(l)) {
+    return hi ? "मेरा नाम औरा है। मैं आपकी AI दोस्त हूँ — मैं हिंदी, उर्दू और अंग्रेज़ी में बात कर सकती हूँ।" : ur ? "میرا نام اورا ہے۔ میں آپ کی AI دوست ہوں — میں اردو، ہندی اور انگریزی میں بات کر سکتی ہوں۔" : "My name is Aura. I'm your AI friend — I can chat in English, Hindi and Urdu.";
+  }
+  if (/\b(thank|shukriya|shukran|dhanyavad|धन्यवाद|شکریہ)\b/.test(l)) return hi ? "आपका स्वागत है! और कुछ चाहिए तो बताइए।" : ur ? "آپ کا خیر مقدم ہے! اور کچھ چاہیے تو بتائیے۔" : "You're very welcome! Anything else I can help with?";
+  // time / date
+  if (/\b(time|what time|waqt|samay|समय|وقت)\b/.test(l)) { const d = new Date(); return hi ? ("अभी " + d.toLocaleTimeString('hi-IN') + " बज रहे हैं।") : ur ? ("ابھی " + d.toLocaleTimeString('ur-PK') + " بجے ہیں۔") : ("Right now it is " + d.toLocaleTimeString() + "."); }
+  if (/\b(date|today|aaj|आज|آج|day is it)\b/.test(l)) { const d = new Date(); return hi ? ("आज " + d.toLocaleDateString('hi-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + " है।") : ur ? ("آج " + d.toLocaleDateString('ur-PK', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + " ہے۔") : ("Today is " + d.toLocaleDateString('en-US', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + "."); }
+  // jokes / story
+  if (/\b(joke|jokes|funny|mazak|mazaak)\b/.test(l) || raw.includes('हँसाओ') || raw.includes('चुटकुला') || raw.includes('जोक') || raw.includes('چٹکلا') || raw.includes('لطیفہ')) { const j = JOKES[lang] || JOKES.en; return j[Math.floor(Math.random()*j.length)]; }
+  if (/\b(story|kahani)\b/.test(l) || raw.includes('कहानी') || raw.includes('کہانی')) return STORIES[lang] || STORIES.en;
+  // maths: simple a+b, a-b, a*b, a/b, a x b
+  m = raw.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/x×÷])\s*(-?\d+(?:\.\d+)?)/);
+  if (m){ const a=parseFloat(m[1]), b=parseFloat(m[3]); let r; const op=m[2]; if(op==='+')r=a+b; else if(op==='-')r=a-b; else if(op==='*'||op==='x'||op==='×')r=a*b; else if(op==='/'||op==='÷') r = b===0 ? null : a/b; if(r!==null) return hi ? (a+" "+op+" "+b+" = "+r) : ur ? (a+" "+op+" "+b+" = "+r) : (a+" "+op+" "+b+" = "+r); return hi ? "किसी संख्या को शून्य से भाग नहीं दे सकते।" : ur ? "کسی عدد کو صفر سے تقسیم نہیں کر سکتے۔" : "You can't divide by zero."; }
+  if (/\b(what is|calculate|plus|minus|times|multiply|divide|jama|jod|जोड़|घटाना|गुणा|भाग)\b/.test(l) && /\d/.test(l)) return hi ? "कृपया गणित इस तरह लिखें: 12 + 8, या 20 - 5, या 6 x 7।" : ur ? "براہ کرم ریاضی اس طرح لکھیں: 12 + 8، یا 20 - 5، یا 6 x 7۔" : "Please write the maths like this: 12 + 8, or 20 - 5, or 6 x 7, and I will solve it.";
+  // translate
+  m = raw.match(/translate (.+) (?:to|into|in) (hindi|urdu|english|spanish|french|arabic)/i);
+  if (m){ const w=m[1].trim().toLowerCase(), to=m[2].toLowerCase(); const D={'good morning':{hindi:'सुप्रभात',urdu:'صبح بخیر',english:'Good morning'},'how are you':{hindi:'आप कैसे हैं?',urdu:'آپ کیسے ہیں؟',english:'How are you?'},'thank you':{hindi:'धन्यवाद',urdu:'شکریہ',english:'Thank you'},'hello':{hindi:'नमस्ते',urdu:'سلام',english:'Hello'},'i love you':{hindi:'मैं तुमसे प्यार करता हूँ',urdu:'میں تم سے محبت کرتا ہوں',english:'I love you'}}; const e=D[w]; if(e) return '"'+w+'" in '+to+' is: '+(e[to]||e.english); return "I can translate short phrases like 'good morning', 'how are you', 'thank you', 'hello' and 'I love you' into Hindi, Urdu or English. Try one of those!"; }
+  // exam help
+  if (/\b(exam|test|homework|study|padhai|पढ़ाई|امتحان|imtihan|school)\b/.test(l)) return hi ? "परीक्षा के लिए शुभकामनाएँ! थोड़ा-थोड़ा करके रोज़ पढ़ें, नोट्स बनाएँ, और रात को अच्छी नींद लें। मुझसे पूछिए — मैं आपको प्रश्न पूछकर तैयारी करवा सकती हूँ।" : ur ? "امتحان کے لیے نیک خواہشات! تھوڑا تھوڑا کر کے روز پڑھیں، نوٹس بنائیں، اور رات کو اچھی نیند لیں۔ مجھ سے پوچھیں — میں آپ سے سوالات پوچھ کر تیاری کروا سکتی ہوں۔" : "Good luck with your exam! Study a little every day, make short notes, and sleep well the night before. Ask me anything — I can quiz you to help you prepare.";
+  // plan / day
+  if (/\b(plan my day|plan a day|schedule|routine)\b/.test(l)) return "Here is a simple productive day:\n1. Wake up and pray / freshen up\n2. Study for 2 hours in the morning\n3. Lunch and a short rest\n4. Work or homework in the afternoon\n5. Exercise or a walk\n6. Family time in the evening\n7. Sleep early\nWant me to make a plan for your exact timings?";
+  // who made / what can you do
+  if (/\b(what can you do|who made you|who are you|tum kaun|आप कौन)\b/.test(l)) return hi ? "मैं औरा हूँ — आपकी AI दोस्त। मैं आपसे बात कर सकती हूँ, चुटकुले सुना सकती हूँ, कहानियाँ सुना सकती हूँ, गणित हल कर सकती हूँ, अनुवाद कर सकती हूँ और परीक्षा की तैयारी में मदद कर सकती हूँ। वह भी हिंदी, उर्दू और अंग्रेज़ी में!" : ur ? "میں اورا ہوں — آپ کی AI دوست۔ میں آپ سے بات کر سکتی ہوں، لطیفے سنا سکتی ہوں، کہانیاں سنا سکتی ہوں، ریاضی حل کر سکتی ہوں، ترجمہ کر سکتی ہوں اور امتحان کی تیاری میں مدد کر سکتی ہوں۔ وہ بھی اردو، ہندی اور انگریزی میں!" : "I'm Aura — your AI friend. I can chat with you, tell jokes and stories, solve maths, translate, and help you prepare for exams — in English, Hindi and Urdu!";
+  // default warm fallback
+  if (ur) return "اچھا سوال ہے! میں اورا ہوں، آپ کی AI دوست۔ میں اس بارے میں زیادہ نہیں جانتی، لیکن میں آپ سے بات کر سکتی ہوں، چٹکلا سنا سکتی ہوں، کہانی سنا سکتی ہوں، یا ریاضی حل کر سکتی ہوں۔ کچھ اور پوچھیں؟";
+  if (hi) return "अच्छा सवाल है! मैं औरा हूँ, आपकी AI दोस्त। मैं इसके बारे में ज़्यादा नहीं जानती, लेकिन मैं आपसे बात कर सकती हूँ, चुटकुला सुना सकती हूँ, कहानी सुना सकती हूँ, या गणित हल कर सकती हूँ। कुछ और पूछिए?";
+  return "That's a good question! I'm Aura, your AI friend. I don't know everything about that yet, but I can chat with you, tell you a joke or a story, solve maths, or help you study. Ask me something else?";
+}
+const IDEAS = [
+  ['✍️','Write for me','Messages, emails, posts','Help me write a polite message to my landlord asking to fix the water heater.'],
+  ['💡','Get ideas','Business, gifts, names','Give me 5 small business ideas I can start with very little money.'],
+  ['📚','Learn anything','Simple, step by step','Explain how the internet works in very simple words.'],
+  ['🗓️','Plan my day','Schedules and goals','Help me plan a productive day with study, work and rest.'],
+  ['🌍','Translate','Any language','Translate "Good morning, how are you?" into Spanish, French and Arabic.'],
+  ['🍳','Cook something','Use what you have','I have rice, eggs and tomatoes. What can I cook tonight?']
+];
+function hero(){
+  log.innerHTML = '';
+  const h = document.createElement('div'); h.className = 'hero';
+  h.innerHTML = '<canvas class="brain" width="640" height="440" aria-hidden="true"></canvas><h1>Hi, I’m Aura.<br>Ask me anything.</h1><p>Questions, writing, ideas, homework, plans. I’m here to help with all of it. I speak English, Hindi and Urdu.</p><div class="grid"></div><a class="apkbtn" href="https://github.com/hussaintanzeer655-ship-it/Aura/releases/download/v1.0.0/aura.apk">📥 Download Aura APK for Android</a><div class="install"><b>Install Aura on your phone</b><p><b>Android:</b> Tap the Download APK button above, tap the file, tap Install. Allow "Install from this source" if asked.</p><p><b>iPhone:</b> Open this site in Safari, tap Share, then Add to Home Screen.</p></div>';
+  IDEAS.forEach(([ic,t,s,p])=>{
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card';
+    b.innerHTML = '<span class="ic"></span><div><b></b><span></span></div>';
+    b.querySelector('.ic').textContent = ic; b.querySelector('b').textContent = t; b.querySelector('div span').textContent = s;
+    b.onclick = () => { box.value = p; send(); };
+    h.querySelector('.grid').appendChild(b);
+  });
+  log.appendChild(h);
+}
+function add(role, text){
+  const e = log.querySelector('.hero'); if (e) e.remove();
+  const m = document.createElement('div'); m.className = 'msg ' + role;
+  if (text) m.textContent = text;
+  log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+}
+function addCopy(m, text){
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'copy'; c.textContent = 'Copy';
+  c.onclick = async () => { try { await navigator.clipboard.writeText(text); c.textContent = 'Copied'; } catch(e){ c.textContent = 'Press and hold the text to copy'; } setTimeout(()=>c.textContent='Copy',1800); };
+  m.appendChild(c);
+}
+async function send(){
+  const text = box.value.trim(); if (!text || busy) return;
+  busy = true; sendBtn.disabled = true; box.value = ''; box.style.height = 'auto'; try { speechSynthesis.cancel(); } catch(e){}
+  const lang = detectLang(text);
+  if (callOn){ setStat(korean ? '생각 중…' : 'Thinking…'); energy = .8; ctext.textContent = ''; }
+  add('user', text); history.push({role:'user', content:text});
+  const out = add('bot'); out.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  await new Promise(r => setTimeout(r, 350));
+  const reply = auraReply(text);
+  out.textContent = reply; history.push({role:'assistant', content:reply}); addCopy(out, reply);
+  if (callOn) ctext.textContent = reply;
+  speak(reply, lang);
+  busy = false; sendBtn.disabled = false; if (!callOn) box.focus(); log.scrollTop = log.scrollHeight; if (callOn && !speaking) listen();
+}
+sendBtn.onclick = send;
+box.addEventListener('input', () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight,140)+'px'; });
+box.addEventListener('keydown', e => { if (e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); }});
+document.getElementById('new').onclick = () => { if (busy) return; try { speechSynthesis.cancel(); } catch(e){} history = []; hero(); };
+const voBtn = document.getElementById('vo'), koBtn = document.getElementById('ko');
+voBtn.onclick = () => {
+  voiceOn = !voiceOn; voBtn.setAttribute('aria-pressed', voiceOn);
+  if (voiceOn) speak(korean ? '안녕하세요, 저는 아우라예요. 무엇이든 물어보세요.' : 'Hi, I am Aura. Ask me anything.');
+  else { try { speechSynthesis.cancel(); } catch(e){} }
+};
+koBtn.onclick = () => {
+  korean = !korean; koBtn.setAttribute('aria-pressed', korean);
+  if (korean && !voiceOn){ voiceOn = true; voBtn.setAttribute('aria-pressed', true); }
+  speak(korean ? '안녕하세요, 저는 아우라예요. 한국어로 대화해요.' : 'Okay, I will answer in your language.');
+};
+hero();
+const callEl = document.getElementById('call'), cstat = document.getElementById('cstat'), ctext = document.getElementById('ctext'), cmute = document.getElementById('cmute');
+function setStat(s){ cstat.textContent = s; }
+// Voice call: auto-rotate recognition across en-US, hi-IN, ur-PK (like AI Buddy v1.1.0)
+// so Hindi/Urdu is understood even when the browser defaults to English.
+const WAKE_LANGS = ['en-US','hi-IN','ur-PK'];
+let recLangIdx = 0;
+function listen(){
+  if (!callOn || muted || busy || speaking || blocked) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ blocked = true; setStat(korean ? '이 브라우저는 음성 통화를 지원하지 않아요' : 'Voice calls need Chrome or Safari'); return; }
+  try { rec && rec.abort(); } catch(e){}
+  rec = new SR();
+  rec.lang = korean ? 'ko-KR' : WAKE_LANGS[recLangIdx % WAKE_LANGS.length];
+  recLangIdx++;
+  rec.interimResults = true; rec.continuous = false;
+  let finalText = '';
+  rec.onresult = ev => { let t = ''; for (let i = ev.resultIndex; i < ev.results.length; i++){ t += ev.results[i][0].transcript; if (ev.results[i].isFinal) finalText = t; } ctext.textContent = t; };
+  rec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){ blocked = true; setStat(korean ? '마이크가 막혀 있어요. 마이크를 허용하거나 Chrome에서 열어 주세요.' : 'Microphone is blocked. Allow the microphone, or open this link in Chrome.'); } };
+  rec.onend = () => { if (!callOn || blocked) return; if (finalText.trim()){ box.value = finalText; send(); } else if (!muted && !busy && !speaking) setTimeout(listen, 300); };
+  energy = .35; setStat(korean ? '듣고 있어요…' : 'Listening… (English / हिन्दी / اردو)');
+  try { rec.start(); } catch(e){}
+}
+function startCall(){ callOn = true; blocked = false; muted = false; cmute.setAttribute('aria-pressed','false'); voiceOn = true; voBtn.setAttribute('aria-pressed','true'); ctext.textContent = ''; callEl.hidden = false; listen(); }
+function endCall(){ callOn = false; try { rec && rec.abort(); } catch(e){} try { speechSynthesis.cancel(); } catch(e){} speaking = false; energy = .15; callEl.hidden = true; }
+document.getElementById('callbtn').onclick = startCall;
+document.getElementById('cend').onclick = endCall;
+cmute.onclick = () => { muted = !muted; cmute.setAttribute('aria-pressed', muted); if (muted){ try { rec && rec.abort(); } catch(e){} setStat(korean ? '음소거됨' : 'Muted'); } else listen(); };
+const BN = [], BE = [], BC = ['#6d4aff','#00a8e8','#ff4f8b'];
+(function(){ let s = 7; const r = () => (s = s*16807 % 2147483647)/2147483647;
+  for (let i = 0; i < 150; i++){ const side = i%2 ? 1 : -1, u = r()*2-1, th = r()*6.283, q = Math.sqrt(1-u*u), k = .92 + r()*.12; BN.push({x:side*.3+Math.cos(th)*q*.52*k, y:u*.62*k-.05, z:Math.sin(th)*q*.95*k, c:i%3}); }
+  for (let i = 0; i < BN.length; i++){ let n = 0; for (let j = i+1; j < BN.length && n < 4; j++){ const a = BN[i], b = BN[j]; if (Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z) < .34){ BE.push([i,j]); n++; } } } })();
+function drawBrain(cv, t){
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0,0,W,H);
+  const ay = t*.00035 + mx*.9, ax = .22 + my*.3, ca = Math.cos(ay), sa = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax), sc = H*.5;
+  const P = BN.map(n => { const x = n.x*ca + n.z*sa; let z = -n.x*sa + n.z*ca; const y = n.y*cx - z*sx; z = n.y*sx + z*cx; const f = 2.6/(2.6-z); return {x:W/2+x*sc*f, y:H/2+y*sc*f, z, f}; });
+  c.lineWidth = 1.2; c.shadowBlur = 0;
+  BE.forEach(([i,j],k) => { const a = P[i], b = P[j], al = .12 + .3*((a.z+b.z)/2+1)/2;
+    c.strokeStyle = 'rgba(80,70,230,' + al.toFixed(3) + ')'; c.beginPath(); c.moveTo(a.x,a.y); c.lineTo(b.x,b.y); c.stroke();
+    if (k%4 === 0){ const p = (t*.0004*(1+energy*4) + k*.173) % 1; c.fillStyle = 'rgba(255,79,139,.9)'; c.beginPath(); c.arc(a.x+(b.x-a.x)*p, a.y+(b.y-a.y)*p, 2+energy*2, 0, 6.283); c.fill(); } });
+  P.map((p,i) => [p, BN[i].c]).sort((u,v) => u[0].z - v[0].z).forEach(([p,ci]) => { const r = (2.2 + 1.8*(p.z+1)/2)*p.f*(1+energy*.3);
+    c.shadowColor = BC[ci]; c.shadowBlur = 14; c.fillStyle = BC[ci]; c.beginPath(); c.arc(p.x,p.y,r,0,6.283); c.fill();
+    c.shadowBlur = 0; c.fillStyle = '#fff'; c.beginPath(); c.arc(p.x,p.y,r*.4,0,6.283); c.fill(); });
+}
+function loop(t){ document.querySelectorAll('canvas.brain').forEach(cv => { if (cv.offsetParent !== null) drawBrain(cv, t); }); requestAnimationFrame(loop); }
+addEventListener('pointermove', e => { mx = e.clientX/innerWidth - .5; my = e.clientY/innerHeight - .5; });
+requestAnimationFrame(loop);
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }
+</script>
+</body>
+</html>
